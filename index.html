@@ -319,9 +319,60 @@ c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===view
 const hasBowlPoop=t=>!!t&&dirt.some(d=>d.seat===t&&d.poop&&d.hp>0);
 const nearbySeat=()=>seats.reduce((best,t)=>Math.hypot(p.x-t.x,p.z-t.z)<Math.hypot(p.x-best.x,p.z-best.z)?t:best,seats[0]);
 document.getElementById('sit').onclick=()=>{if(carrying||wiping())return;if(seated){Object.assign(p,previous);seated=null;return;}let t=nearbySeat();if(Math.hypot(p.x-t.x,p.z-t.z)>1.35)return;previous={...p};seated=t;p.x=t.x;p.z=t.z;yaw=t.yaw;pitch=0;};
-document.getElementById('poop').onclick=()=>{if(!active||!wolf||straining()||carrying||wiping()||exchange)return;if(needsWipe)missed++;needsWipe=true;strainStart=performance.now();let t=seated,offset=squatBack+buttOffset;
-let x=t?t.x:p.x+offset*Math.sin(yaw),z=t?t.z:p.z+offset*Math.cos(yaw);
-let landsInBucket=()=>!t&&Math.hypot(bucket.x-x,bucket.z-z)<.20;let btn=document.getElementById('poop');btn.disabled=true;document.getElementById('sit').disabled=true;setTimeout(()=>{if(!active)return;if(landsInBucket()&&!carrying&&!bucketNet.holder){let id=push(rr('extra')).key;bucketTxn(v=>!v.holder&&!v.poopId?{...v,soil:100,poopId:id}:undefined).then(r=>{if(r.committed){let obj={x:r.snapshot.val().x,z:r.snapshot.val().z,y:.36,t:2,hp:1,poop:true,kind:'inside',seatIndex:-1};set(rr('extra/'+id),obj);}else{dirt.push({x,z,y:.015,t:2,hp:1,poop:true,kind:'drop'});publishNew();}});}else dirt.push({x,z,y:t?.36:.015,t:t?1:2,hp:1,poop:true,seat:t,kind:t?'inside':'drop'});done=false;document.getElementById('win').style.display='none';publishNew();},1400);setTimeout(()=>{strainStart=0;btn.disabled=false;document.getElementById('sit').disabled=false;},2200);};
+function floorDropPosition(x,z,originX,originZ){
+ const clear=(px,pz)=>px>-12.9&&px<12.9&&pz>.10&&pz<11.4
+  &&!walls.some(w=>Math.abs(px-w.x)<w.w/2+.10&&Math.abs(pz-w.z)<w.d/2+.10)
+  &&doors.every(d=>doorDist(d,px,pz)>.10);
+ for(let step=0;step<=8;step++){
+  const px=x+(originX-x)*step/8,pz=z+(originZ-z)*step/8;
+  if(clear(px,pz))return [px,pz];
+ }
+ return [originX,originZ];
+}
+async function dropPoop(seat,x,z,originX,originZ){
+ const overBucket=v=>Math.hypot(v.x-x,v.z-z)<.20;
+ const dropRoom=room;
+ if(!seat&&!carrying&&!bucketNet.holder&&!bucketNet.poopId&&overBucket(bucket)){
+  const bucketRef=rr('bucket'),id=push(rr('extra')).key,dropRef=rr('extra/'+id);
+  let reserved=false;
+  try{
+   const result=await bucketTxn(v=>!v.holder&&!v.poopId&&overBucket(v)?{...v,soil:100,poopId:id}:undefined);
+   reserved=result.committed;
+   if(reserved){
+    const v=result.snapshot.val();
+    await set(dropRef,{x:v.x,z:v.z,y:.36,t:2,hp:1,poop:true,kind:'inside',seatIndex:-1});
+    return;
+   }
+  }catch(error){
+   if(reserved)runTransaction(bucketRef,v=>v?.poopId===id?{...v,poopId:''}:undefined).catch(console.error);
+   console.error(error);
+  }
+ }
+ if(!active||room!==dropRoom)return;
+ if(!seat)[x,z]=floorDropPosition(x,z,originX,originZ);
+ dirt.push({x,z,y:seat?.36:.015,t:seat?1:2,hp:1,poop:true,seat,kind:seat?'inside':'drop'});
+ publishNew();
+}
+document.getElementById('poop').onclick=()=>{
+ if(!active||!wolf||straining()||carrying||wiping()||exchange)return;
+ if(needsWipe)missed++;
+ needsWipe=true;
+ strainStart=performance.now();
+ const seat=seated,offset=squatBack+buttOffset,originX=p.x,originZ=p.z;
+ const x=seat?seat.x:originX+offset*Math.sin(yaw),z=seat?seat.z:originZ+offset*Math.cos(yaw);
+ const button=document.getElementById('poop'),sitButton=document.getElementById('sit');
+ button.disabled=sitButton.disabled=true;
+ setTimeout(()=>{
+  if(!active)return;
+  done=false;
+  document.getElementById('win').style.display='none';
+  void dropPoop(seat,x,z,originX,originZ);
+ },1400);
+ setTimeout(()=>{
+  strainStart=0;
+  button.disabled=sitButton.disabled=false;
+ },2200);
+};
 document.getElementById('flush').onclick=()=>{let t=seated||nearbySeat();if(!hasBowlPoop(t)||Math.hypot(p.x-t.x,p.z-t.z)>1.35)return;for(let d of dirt)if(d.seat===t&&d.poop&&d.hp>0){pending[d.netId]=(pending[d.netId]||0)+d.hp;d.hp=0;};};
 
 function publishNew(){if(!active)return;for(const d of dirt){if(d.netId)continue;d.netId=push(rr('extra')).key;const obj={x:d.x,y:d.y,z:d.z,t:d.t,kind:kindOf(d),poop:!!d.poop,hp:d.hp,seatIndex:d.seat?seats.indexOf(d.seat):-1,patches:d.patches||[]};known.add(d.netId);set(rr('extra/'+d.netId),obj);}}
