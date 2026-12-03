@@ -4,7 +4,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 #welcome input::selection{background:transparent}
 #lobbyRoomCode,#playRoomCode{overflow-wrap:anywhere}#playRoomCode{margin-top:6px}#roleBadge{display:table;margin-top:6px;background:#263f49;padding:8px;border-radius:6px}
 body.power-outage{background:#000}body.power-outage > canvas{filter:brightness(.055)}
-</style><canvas id="c"></canvas><div id="move" class="stick"><i></i></div><div id="cross" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-size:24px;text-shadow:0 0 4px black">+</div><button id="enter" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);padding:20px">クリックして開始</button><div id="hud"><b>清掃員 / RESTROOM CLEANER</b><div id="hint">左スティック：移動 ／ 画面ドラッグ：視点</div><div id="near"></div></div><div id="cleanMeter" hidden><b>清掃率 <span id="cleanPct">0%</span></b><div id="cleanTrack"><div id="cleanFill"></div></div><div id="playRoomCode"></div><div id="roleBadge"></div></div><div id="timer">03:00</div><div id="tools"><button data-t="0" class="on" aria-label="スポンジ" title="スポンジ"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="23" rx="5" fill="#eac451"/><path d="M6 26h28v5H6z" fill="#67936b"/><g fill="#b99a42"><circle cx="14" cy="15" r="2"/><circle cx="26" cy="20" r="2"/></g></svg></button><button data-t="1" aria-label="ブラシ" title="ブラシ"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33V12" stroke="#8abccc" stroke-width="5" stroke-linecap="round"/><ellipse cx="20" cy="13" rx="7" ry="12" fill="#e5eceb"/><path d="M15 6h10m-11 5h12m-12 5h12m-11 5h10" stroke="#94a7aa" stroke-width="1.2"/></svg></button><button data-t="2" aria-label="モップ" title="モップ"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v18" stroke="#aabfc6" stroke-width="4"/><path d="M13 20h14" stroke="#71b78e" stroke-width="6"/><path d="M14 23L7 35m10-12-4 13m7-13v14m3-14 4 13m0-13 6 12" stroke="#e6e5cf" stroke-width="5" stroke-linecap="round"/></svg></button></div><div id="pad"><span></span><button data-k="w">▲</button><span></span><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div id="bodily" style="position:absolute;right:15px;bottom:155px;z-index:6;display:flex;gap:5px;flex-wrap:wrap;max-width:240px;justify-content:flex-end"><button id="waterChange" style="display:none">水を交換</button><button id="sit" style="display:none">座る</button><button id="poop" aria-label="うんち" title="うんち"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 26Q1 31 9 35h22q10-4 0-10 3-7-8-9 4-7-5-12 2 6-5 12-8 3-3 10" fill="#9b623a" stroke="#674126" stroke-width="1.5"/></svg></button><button id="wipe" style="display:none" aria-label="拭く"></button><button id="flush" style="display:none">流す</button></div><div id="win"><h1>清掃完了！</h1><p id="result"></p></div><div id="welcome"><section><svg class="logo" viewBox="0 0 140 105" aria-hidden="true"><g stroke="#79a99a" stroke-width="2.5" stroke-linejoin="round"><rect x="26" y="12" width="34" height="45" rx="8" fill="#fff"/><path d="M35 53 H109 Q106 78 79 83 L83 96 H47 L51 78 Q35 70 35 53" fill="#fff"/><ellipse cx="72" cy="53" rx="37" ry="13" fill="#fff"/><ellipse cx="72" cy="53" rx="27" ry="7" fill="#bce4df"/></g><g fill="#396b5d"><circle cx="58" cy="72" r="2.5"/><circle cx="78" cy="72" r="2.5"/></g><path d="M64 77 Q68 82 73 77" fill="none" stroke="#396b5d" stroke-width="2" stroke-linecap="round"/><path d="M113 12l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M17 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#e4bd64"/></svg><h1>おそうじウルフ</h1><input id="nm" maxlength="24" placeholder="名前" aria-label="名前"><input id="rm" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="40" placeholder="部屋コード" aria-label="部屋コード"><button id="join">おそうじ</button><p id="msg" role="status"></p><p id="lobbyRoomCode" hidden></p><div id="members"></div></section></div><script>
+</style><canvas id="c"></canvas><div id="move" class="stick"><i></i></div><div id="cross" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-size:24px;text-shadow:0 0 4px black">+</div><button id="enter" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);padding:20px">クリックして開始</button><div id="hud"><b>清掃員 / RESTROOM CLEANER</b><div id="hint">左スティック：移動 ／ 画面ドラッグ：視点</div><div id="near"></div></div><div id="cleanMeter" hidden><b>清掃率 <span id="cleanPct">0%</span></b><div id="cleanTrack"><div id="cleanFill"></div></div><div id="playRoomCode"></div><div id="roleBadge"></div><div id="dropStatus" role="status"></div></div><div id="timer">03:00</div><div id="tools"><button data-t="0" class="on" aria-label="スポンジ" title="スポンジ"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="23" rx="5" fill="#eac451"/><path d="M6 26h28v5H6z" fill="#67936b"/><g fill="#b99a42"><circle cx="14" cy="15" r="2"/><circle cx="26" cy="20" r="2"/></g></svg></button><button data-t="1" aria-label="ブラシ" title="ブラシ"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33V12" stroke="#8abccc" stroke-width="5" stroke-linecap="round"/><ellipse cx="20" cy="13" rx="7" ry="12" fill="#e5eceb"/><path d="M15 6h10m-11 5h12m-12 5h12m-11 5h10" stroke="#94a7aa" stroke-width="1.2"/></svg></button><button data-t="2" aria-label="モップ" title="モップ"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v18" stroke="#aabfc6" stroke-width="4"/><path d="M13 20h14" stroke="#71b78e" stroke-width="6"/><path d="M14 23L7 35m10-12-4 13m7-13v14m3-14 4 13m0-13 6 12" stroke="#e6e5cf" stroke-width="5" stroke-linecap="round"/></svg></button></div><div id="pad"><span></span><button data-k="w">▲</button><span></span><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div id="bodily" style="position:absolute;right:15px;bottom:155px;z-index:6;display:flex;gap:5px;flex-wrap:wrap;max-width:240px;justify-content:flex-end"><button id="waterChange" style="display:none">水を交換</button><button id="sit" style="display:none">座る</button><button id="poop" aria-label="うんち" title="うんち"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 26Q1 31 9 35h22q10-4 0-10 3-7-8-9 4-7-5-12 2 6-5 12-8 3-3 10" fill="#9b623a" stroke="#674126" stroke-width="1.5"/></svg></button><button id="wipe" style="display:none" aria-label="拭く"></button><button id="flush" style="display:none">流す</button></div><div id="win"><h1>清掃完了！</h1><p id="result"></p></div><div id="welcome"><section><svg class="logo" viewBox="0 0 140 105" aria-hidden="true"><g stroke="#79a99a" stroke-width="2.5" stroke-linejoin="round"><rect x="26" y="12" width="34" height="45" rx="8" fill="#fff"/><path d="M35 53 H109 Q106 78 79 83 L83 96 H47 L51 78 Q35 70 35 53" fill="#fff"/><ellipse cx="72" cy="53" rx="37" ry="13" fill="#fff"/><ellipse cx="72" cy="53" rx="27" ry="7" fill="#bce4df"/></g><g fill="#396b5d"><circle cx="58" cy="72" r="2.5"/><circle cx="78" cy="72" r="2.5"/></g><path d="M64 77 Q68 82 73 77" fill="none" stroke="#396b5d" stroke-width="2" stroke-linecap="round"/><path d="M113 12l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M17 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#e4bd64"/></svg><h1>おそうじウルフ</h1><input id="nm" maxlength="24" placeholder="名前" aria-label="名前"><input id="rm" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="40" placeholder="部屋コード" aria-label="部屋コード"><button id="join">おそうじ</button><p id="msg" role="status"></p><p id="lobbyRoomCode" hidden></p><div id="members"></div></section></div><script>
 const roomCodeInput=document.getElementById('rm');
 function roomDigits(value){
  return value.replace(/[０-９]/g,digit=>String(digit.charCodeAt(0)-0xff10)).replace(/[^0-9]/g,'');
@@ -24,7 +24,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase
 import {getDatabase,ref,onValue,update,set,runTransaction,onDisconnect,push,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 const db=getDatabase(initializeApp({apiKey:"AIzaSyALgmax4WiOkFrdxaNC1Bfp6MdsEFoIfUU",authDomain:"studio-m7owg.firebaseapp.com",databaseURL:"https://studio-m7owg-default-rtdb.firebaseio.com",projectId:"studio-m7owg",storageBucket:"studio-m7owg.firebasestorage.app",messagingSenderId:"263329516095",appId:"1:263329516095:web:3d90a3993135dce1d8068a"}));
 let room,me=crypto.randomUUID(),state={},active=false,wolf=false,offset=0,netTick=0,remote={},ending=false;onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);const clock=()=>Date.now()+offset;
-const panel=document.getElementById('welcome');const $=id=>document.getElementById(id);const msg=t=>$('msg').textContent=t;const rr=path=>ref(db,room+'/'+path);const members=()=>Object.entries(state.players||{}).filter(([k,v])=>v.online);let pending={},sent={},known=new Set();
+const panel=document.getElementById('welcome');const $=id=>document.getElementById(id);const msg=t=>{const status=$('msg');if(status)status.textContent=t;};const rr=path=>ref(db,room+'/'+path);const members=()=>Object.entries(state.players||{}).filter(([k,v])=>v.online);let pending={},sent={},known=new Set();
 
 const c=document.getElementById('c'),g=c.getContext('2d');let W,H,S,camX=0,camZ=0;function resize(){W=c.width=innerWidth;H=c.height=innerHeight;S=Math.min(W/19,H/14)*1.1}window.onresize=resize;resize();const p={x:0,z:2.5},keys={},objects=[],walls=[],dirt=[];let tool=0,cleaning=false,face=0,start=Date.now(),done=false;const colors=['#f0c45e','#72c6e4','#79d3a0'];function box(x,z,w,d,h,col,solid=false,y=0){objects.push({x,z,w,d,h,col,y});if(solid)walls.push({x,z,w,d})}function stain(x,z,y,t,kind){dirt.push({x,z,y,t,kind:kind||(y<.1?'floor':'sink'),hp:1})}function toilet(x,z){walls.push({x,z,w:.88,d:.85});box(x,z+.29,.9,.28,.94,'#e0eaed');stain(x-.25,z-.18,.55,0,'toilet');stain(x+.12,z-.12,.48,1,'crust');stain(x+.22,z+.30,.95,0,'toilet')}
 // room: five open-front stalls at the back, sinks left, urinals right
@@ -345,46 +345,52 @@ function floorDropPosition(x,z,originX,originZ){
  }
  return [originX,originZ];
 }
-async function dropPoop(seat,x,z,originX,originZ){
- const overBucket=v=>Math.hypot(v.x-x,v.z-z)<.20;
- const dropRoom=room,dropRound=playingRound;
- if(!seat&&!carrying&&!bucketNet.holder&&!bucketNet.poopId&&overBucket(bucket)){
-  const bucketRef=rr('bucket'),id=push(rr('extra')).key,dropRef=rr('extra/'+id);
-  let reserved=false;
-  try{
-   const result=await bucketTxn(v=>!v.holder&&!v.poopId&&overBucket(v)?{...v,soil:100,poopId:id}:undefined);
-   reserved=result.committed;
-   if(reserved){
-    const v=result.snapshot.val();
-    await set(dropRef,{x:v.x,z:v.z,y:.36,t:2,hp:1,poop:true,kind:'inside',seatIndex:-1});
-    return;
-   }
-  }catch(error){
-   if(reserved)runTransaction(bucketRef,v=>v?.poopId===id?{...v,poopId:''}:undefined).catch(console.error);
-   console.error(error);
-  }
- }
- if(!active||room!==dropRoom||playingRound!==dropRound)return;
+function addPoopToRound(snapshot,roundEnd,player,id,floorDrop,bucketTarget){
+ const round=snapshot?.round;
+ if(round?.phase!=='play'||round.end!==roundEnd||round.wolf!==player)return;
+ const bucket=snapshot.bucket||bucketDefault;
+ const inBucket=bucketTarget&&!bucket.holder&&!bucket.poopId
+  &&Math.hypot(bucket.x-bucketTarget.x,bucket.z-bucketTarget.z)<.20;
+ const drop=inBucket?{...floorDrop,x:bucket.x,z:bucket.z,y:.36,kind:'inside'}:floorDrop;
+ return {...snapshot,bucket:inBucket?{...bucket,soil:100,poopId:id}:bucket,
+  extra:{...snapshot.extra,[id]:drop}};
+}
+async function dropPoop(seat,x,z,originX,originZ,roundEnd){
+ const bucketTarget=!seat?{x,z}:null;
  if(!seat)[x,z]=floorDropPosition(x,z,originX,originZ);
- dirt.push({x,z,y:seat?.36:.015,t:seat?1:2,hp:1,poop:true,seat,kind:seat?'inside':'drop'});
- publishNew();
+ const drop={x,z,y:seat?.49:.025,t:seat?1:2,hp:1,poop:true,
+  kind:seat?'inside':'drop',seatIndex:seat?seats.indexOf(seat):-1};
+ const id=push(rr('extra')).key;
+ const result=await runTransaction(ref(db,room),
+  snapshot=>addPoopToRound(snapshot,roundEnd,me,id,drop,bucketTarget));
+ return result.committed?result.snapshot.val().extra[id]:null;
 }
 document.getElementById('poop').onclick=()=>{
  if(!active||!wolf||straining()||carrying||wiping()||exchange)return;
  if(needsWipe)missed++;
  needsWipe=true;
  strainStart=performance.now();
+ const roundEnd=playingRound,started=strainStart;
  const seat=seated,offset=squatBack+buttOffset,originX=p.x,originZ=p.z;
  const x=seat?seat.x:originX+offset*Math.sin(yaw),z=seat?seat.z:originZ+offset*Math.cos(yaw);
  const button=document.getElementById('poop'),sitButton=document.getElementById('sit');
  button.disabled=sitButton.disabled=true;
- setTimeout(()=>{
-  if(!active)return;
+ setTimeout(async()=>{
+  if(!active||playingRound!==roundEnd)return;
   done=false;
   document.getElementById('win').style.display='none';
-  void dropPoop(seat,x,z,originX,originZ);
+  try{
+   const drop=await dropPoop(seat,x,z,originX,originZ,roundEnd);
+   if(drop&&active&&playingRound===roundEnd){
+    $('dropStatus').textContent=seat?'便器に出した':drop?.kind==='inside'?'バケツに出した':'足元に出した';
+   }
+  }catch(error){
+   if(active&&playingRound===roundEnd)$('dropStatus').textContent='出せませんでした。もう一度お試しください';
+   console.error(error);
+  }
  },1400);
  setTimeout(()=>{
+  if(playingRound!==roundEnd||strainStart!==started)return;
   strainStart=0;
   button.disabled=sitButton.disabled=false;
  },2200);
@@ -424,6 +430,7 @@ function resetLocalRound(round){
  pending={};sent={};lastPose='';popupKey='';
  soil.fill(0);waterDelta=0;exchange=0;seated=null;previous=null;
  missed=0;needsWipe=false;wipeUntil=0;strainStart=0;done=false;cleaning=false;netWashing=false;
+ $('dropStatus').textContent='';
  $('poop').disabled=$('sit').disabled=false;
  $('win').style.display='none';
  Object.assign(p,{x:0,z:2.5});yaw=pitch=0;select(0);
@@ -515,6 +522,13 @@ function trackPresence(onlineRef){
   }
  });
 }
+function roomPlayerId(storage,room,name,fallback){
+ const key=JSON.stringify(['cleaner-player',room,name]);
+ const saved=storage.getItem(key);
+ if(saved&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(saved))return saved;
+ storage.setItem(key,fallback);
+ return fallback;
+}
 $('join').disabled=false;
 msg('');
 $('join').onclick=async()=>{
@@ -522,17 +536,19 @@ $('join').onclick=async()=>{
  if(!name||!key)return msg('名前と部屋コードを入力');
  $('join').disabled=true;
  room='cleanerRooms/'+encodeURIComponent(key).replace(/\./g,'%2E');
+ me=crypto.randomUUID();
+ try{me=roomPlayerId(localStorage,room,name,me);}catch(error){console.warn(error);}
  try{
   await runTransaction(rr('host'),v=>v||me);
   await bucketTxn(v=>v);
   await runTransaction(rr('spares'),v=>v||{0:0,1:0,2:0});
-  await set(rr('players/'+me),{name,x:0,z:2.5});
+  await runTransaction(rr('players/'+me),v=>({...v,name,x:v?.x??0,z:v?.z??2.5}));
   trackPresence(rr('players/'+me+'/online'));
   const label='部屋コード '+key;
   $('lobbyRoomCode').textContent=$('playRoomCode').textContent=label;
   $('lobbyRoomCode').hidden=false;
   panel.classList.add('joined');
-  onValue(ref(db,room),snap=>{state=snap.val()||{};let r=state.round;remote=Object.fromEntries(members().filter(([id,v])=>id!==me));if(!r){lobby();return;}if(r.phase==='play'){if(!r.ids.includes(me)){msg('ゲーム進行中です');return;}if(playingRound!==r.end){playingRound=r.end;resetLocalRound(r);ending=false;active=true;wolf=r.wolf===me;deadline=performance.now()+r.end-clock();$('poop').style.display=wolf?'':'none';panel.style.display='none';$('cleanMeter').hidden=false;$('roleBadge').textContent=wolf?'うんちまん':'清掃員';}for(const [id,v] of Object.entries(state.extra||{})){if(!known.has(id)){known.add(id);dirt.push({...v,netId:id,seat:seats[v.seatIndex]});}}applyBucket(state.bucket);tintSpare(state.spares);if(state.bucket?.holder&&state.players?.[state.bucket.holder]?.online===false&&state.host===me)bucketTxn(v=>v.holder===state.bucket.holder?{...v,holder:'',y:0,tilt:0,level:1}:undefined);for(const [index,d] of dirt.entries())if(d.netId){const hp=index<initialCount?initialStainHp(r):1;d.hp=remainingDirt(hp,(state.damage?.[d.netId]||0)+(pending[d.netId]||0));}}else endUI(r);},e=>msg(e.message));
+  onValue(ref(db,room),snap=>{state=snap.val()||{};let r=state.round;remote=Object.fromEntries(members().filter(([id,v])=>id!==me));if(!r){lobby();return;}if(!r.ids.includes(me)){msg('ゲーム進行中です');return;}if(r.phase==='play'){if(playingRound!==r.end){playingRound=r.end;resetLocalRound(r);ending=false;active=true;wolf=r.wolf===me;deadline=performance.now()+r.end-clock();$('poop').style.display=wolf?'':'none';panel.style.display='none';$('cleanMeter').hidden=false;$('roleBadge').textContent=wolf?'うんちまん':'清掃員';}for(const [id,v] of Object.entries(state.extra||{})){if(!known.has(id)){known.add(id);dirt.push({...v,netId:id,seat:seats[v.seatIndex]});}}applyBucket(state.bucket);tintSpare(state.spares);if(state.bucket?.holder&&state.players?.[state.bucket.holder]?.online===false&&state.host===me)bucketTxn(v=>v.holder===state.bucket.holder?{...v,holder:'',y:0,tilt:0,level:1}:undefined);for(const [index,d] of dirt.entries())if(d.netId){const hp=index<initialCount?initialStainHp(r):1;d.hp=remainingDirt(hp,(state.damage?.[d.netId]||0)+(pending[d.netId]||0));}}else endUI(r);},e=>msg(e.message));
  }catch(error){
   $('join').disabled=false;
   msg('接続エラー：'+error.message);
