@@ -395,7 +395,7 @@ function publishNew(){if(!active)return;for(const d of dirt){if(d.netId)continue
 function syncBucket(){if(bucketWrite)return;if(!carrying&&!waterDelta)return;let delta=waterDelta;waterDelta=0;let e=exchange,t=e?8-e.left:0;let pose={x:bucket.x,z:bucket.z,y:bucket.y-.36,tilt:e?(t<1?t*1.25:t<3?1.25:t<4?(4-t)*1.25:0):0,dir:e?.dir||0,level:e?(t<1?1:t<3?Math.max(0,1-(t-1)/2):t<4?0:Math.min(1,(t-4)/4)):1};bucketWrite=true;bucketTxn(v=>{if(v.holder===me&&carrying)return {...v,...pose};if(!v.holder&&!v.poopId&&delta)return {...v,soil:Math.min(100,(v.soil||0)+delta)};return undefined;}).catch(()=>{waterDelta+=delta;}).finally(()=>{bucketWrite=false;});}
 const remoteVisual={};let netWashing=false;let lastPose="";function syncFrame(now){if(now-netTick<150)return;netTick=now;syncBucket();publishNew();let packet={x:+p.x.toFixed(3),z:+p.z.toFixed(3),yaw:+yaw.toFixed(3),tool,soil:Math.round(soil[tool]),missed:missed+(needsWipe&&!inStall()?1:0),pose:wiping()?"wipe":straining()?"strain":seated?"sit":exchange?"exchange":netWashing?"wash":cleaning?"clean":"idle",carry:!!carrying};let signature=JSON.stringify(packet);if(signature!==lastPose){lastPose=signature;update(rr('players/'+me),packet);}for(const [id,amt] of Object.entries(pending)){delete pending[id];const roundSent=sent;roundSent[id]=(roundSent[id]||0)+amt;runTransaction(rr('damage/'+id),v=>(v||0)+amt).finally(()=>{roundSent[id]-=amt;});} }
 const initialStainHp=round=>round?.initialStainHp===1.1?1.1:1;
-const startingStainHp=ids=>ids.length===5?1.1:1;
+const startingStainHp=ids=>ids.length>=5?1.1:1;
 const remainingDirt=(hp,damage)=>Math.max(0,hp-Math.max(0,Number(damage)||0));
 function cleanliness(snapshot){
  const damage=snapshot.damage||{},extra=snapshot.extra||{};
