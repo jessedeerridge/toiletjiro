@@ -422,7 +422,6 @@ const roundDirtScale=round=>round?.dirtScale===.8 ? .8 : 1;
 const initialStainHp=round=>(round?.initialStainHp===1.1?1.1:1)*roundDirtScale(round);
 const addedStainHp=d=>d.baseHp===.8 ? .8 : 1;
 const belongsToRound=(d,round)=>d.roundEnd==null||d.roundEnd===round?.end;
-const startingStainHp=ids=>ids.length>=5?1.1:1;
 const remainingDirt=(hp,damage)=>Math.max(0,hp-Math.max(0,Number(damage)||0));
 function cleanliness(snapshot){
  const damage=snapshot.damage||{},extra=snapshot.extra||{};
@@ -434,7 +433,7 @@ function cleanliness(snapshot){
 }
 function updateCleanMeter(){let pct=cleanliness(state);$('cleanFill').style.width=pct+'%';$('cleanPct').textContent=pct.toFixed(1)+'%';}
 function finishRound(){if(ending)return;const roundEnd=state.round?.end;ending=true;active=false;showRoundPopup('⏰','おそうじ終了！','集計中…');setTimeout(()=>runTransaction(ref(db,room),v=>{if(v?.round?.end!==roundEnd||v?.round?.phase!=='play')return;let pct=cleanliness(v);return {...v,round:{...v.round,phase:pct>=95?'result':'vote',pct,winner:pct>=95?'clean':'',via:'timer'}};}),1000);}
-function lobby(){panel.style.display='grid';let m=$('members');if(!m)return;m.replaceChildren();for(const [id,v] of members()){let line=document.createElement('p');line.textContent=v.name+(id===state.host?' ★':'');m.append(line);}let b=document.createElement('button');b.textContent='スタート';b.disabled=state.host!==me||members().length<2;b.onclick=()=>{let ids=members().map(([id])=>id);const start=clock(),outages=scheduleOutages(start),wolf=ids[Math.floor(Math.random()*ids.length)];runTransaction(rr('round'),r=>r||{phase:'play',wolf,end:start+ROUND_DURATION_MS,ids,outages,initialStainHp:startingStainHp(ids),dirtScale:.8});};m.append(b);}
+function lobby(){panel.style.display='grid';let m=$('members');if(!m)return;m.replaceChildren();for(const [id,v] of members()){let line=document.createElement('p');line.textContent=v.name+(id===state.host?' ★':'');m.append(line);}let b=document.createElement('button');b.textContent='スタート';b.disabled=state.host!==me||members().length<2;b.onclick=()=>{let ids=members().map(([id])=>id);const start=clock(),outages=scheduleOutages(start),wolf=ids[Math.floor(Math.random()*ids.length)];runTransaction(rr('round'),r=>r||{phase:'play',wolf,end:start+ROUND_DURATION_MS,ids,outages,dirtScale:.8});};m.append(b);}
 let popupKey='',playingRound;
 function replayRound(roomState,previousRound,player,roll,end,outages){
  const current=roomState?.round;
@@ -442,7 +441,7 @@ function replayRound(roomState,previousRound,player,roll,end,outages){
  const ids=Object.keys(roomState.players||{}).filter(id=>roomState.players[id]?.online);
  if(ids.length<2)return;
  return {...roomState,damage:null,extra:null,votes:null,spares:{0:0,1:0,2:0},
-  bucket:{...bucketDefault},round:{phase:'play',wolf:ids[Math.floor(roll*ids.length)],end,ids,outages,initialStainHp:startingStainHp(ids),dirtScale:.8}};
+  bucket:{...bucketDefault},round:{phase:'play',wolf:ids[Math.floor(roll*ids.length)],end,ids,outages,dirtScale:.8}};
 }
 function resetLocalRound(round){
  dirt.splice(initialCount);
