@@ -361,9 +361,10 @@ function addPoopToRound(snapshot,roundEnd,player,id,floorDrop,bucketTarget){
  return {...snapshot,bucket:{...bucket,soil:100,poopId:id},
   extra:{...snapshot.extra,[id]:drop}};
 }
-async function dropPoop(seat,x,z,originX,originZ,roundEnd){
- const bucketTarget=!seat?{x,z}:null;
- if(!seat)[x,z]=floorDropPosition(x,z,originX,originZ);
+async function dropPoop(seat,originX,originZ,heading,roundEnd){
+ const dx=Math.sin(heading),dz=Math.cos(heading),rearOffset=squatBack+buttOffset;
+ const bucketTarget=seat?null:{x:originX+rearOffset*dx,z:originZ+rearOffset*dz};
+ const [x,z]=seat?[seat.x,seat.z]:floorDropPosition(originX+1.4*dx,originZ+1.4*dz,originX,originZ);
  const hp=roundDirtScale(state.round);
  const drop={x,z,y:seat ? .53 : .025,t:seat?1:2,hp,baseHp:hp,poop:true,roundEnd,
   kind:seat?'inside':'drop',seatIndex:seat?seats.indexOf(seat):-1};
@@ -389,8 +390,7 @@ document.getElementById('poop').onclick=()=>{
  needsWipe=true;
  strainStart=performance.now();
  const roundEnd=playingRound,started=strainStart;
- const seat=seated,offset=squatBack+buttOffset,originX=p.x,originZ=p.z;
- const x=seat?seat.x:originX+offset*Math.sin(yaw),z=seat?seat.z:originZ+offset*Math.cos(yaw);
+ const seat=seated,originX=p.x,originZ=p.z,heading=yaw;
  const button=document.getElementById('poop'),sitButton=document.getElementById('sit');
  button.disabled=sitButton.disabled=true;
  setTimeout(async()=>{
@@ -398,9 +398,13 @@ document.getElementById('poop').onclick=()=>{
   done=false;
   document.getElementById('win').style.display='none';
   try{
-   const drop=await dropPoop(seat,x,z,originX,originZ,roundEnd);
+   const drop=await dropPoop(seat,originX,originZ,heading,roundEnd);
    if(active&&playingRound===roundEnd){
-    $('dropStatus').textContent=!drop?'出せませんでした。もう一度お試しください':seat?'便器に出した':drop.kind==='inside'?'バケツに出した':'後ろの床に出した';
+    if(drop?.kind==='drop'&&strainStart===started){
+     const distance=Math.hypot(drop.x-p.x,drop.z-p.z);
+     if(distance>.25)pitch=Math.max(-1.25,Math.atan2(.52-1.62,distance));
+    }
+    $('dropStatus').textContent=!drop?'出せませんでした。もう一度お試しください':seat?'便器に出した':drop.kind==='inside'?'バケツに出した':'足元に出した';
    }
   }catch(error){
    if(active&&playingRound===roundEnd)$('dropStatus').textContent='出せませんでした。もう一度お試しください';
