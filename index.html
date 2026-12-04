@@ -365,13 +365,20 @@ function floorDropPosition(x,z,originX,originZ){
  }
  return null;
 }
-function addPoopToRound(snapshot,roundEnd,player,id,floorDrop,bucketTarget){
+function canDropIntoBucket(target,originX,originZ){
+ if(target.holder||target.poopId||Math.hypot(target.x-originX,target.z-originZ)>.90)return false;
+ for(let step=1;step<20;step++){
+  const x=originX+(target.x-originX)*step/20,z=originZ+(target.z-originZ)*step/20;
+  if(walls.some(w=>w!==bucketWall&&Math.abs(x-w.x)<w.w/2&&Math.abs(z-w.z)<w.d/2)
+     ||doors.some(d=>doorDist(d,x,z)<.05))return false;
+ }
+ return true;
+}
+function addPoopToRound(snapshot,roundEnd,player,id,floorDrop,originX,originZ){
  const round=snapshot?.round;
  if(round?.phase!=='play'||round.end!==roundEnd||round.wolf!==player)return;
  const bucket=snapshot.bucket||bucketDefault;
- const inBucket=bucketTarget&&!bucket.holder&&!bucket.poopId
-  &&Math.hypot(bucket.x-bucketTarget.x,bucket.z-bucketTarget.z)<.20;
- if(!inBucket)return;
+ if(!canDropIntoBucket(bucket,originX,originZ))return;
  const drop={...floorDrop,x:bucket.x,z:bucket.z,y:.36,kind:'inside'};
  return {...snapshot,bucket:{...bucket,soil:100,poopId:id},
   extra:{...snapshot.extra,[id]:drop}};
@@ -379,17 +386,15 @@ function addPoopToRound(snapshot,roundEnd,player,id,floorDrop,bucketTarget){
 async function dropPoop(seat,originX,originZ,heading,roundEnd){
  const dx=Math.sin(heading),dz=Math.cos(heading),rearOffset=squatBack+buttOffset;
  const rearX=originX+rearOffset*dx,rearZ=originZ+rearOffset*dz;
- const bucketTarget=seat?null:{x:rearX,z:rearZ};
  const floorPosition=seat?null:floorDropPosition(rearX,rearZ,originX,originZ);
  const [x,z]=seat?[seat.x,seat.z]:floorPosition??[rearX,rearZ];
  const hp=roundDirtScale(state.round);
  const drop={x,z,y:seat ? .53 : .025,t:seat?1:2,hp,baseHp:hp,poop:true,roundEnd,
   kind:seat?'inside':'drop',seatIndex:seat?seats.indexOf(seat):-1};
  const id=push(rr('extra')).key;
- if(bucketTarget&&!bucketNet.holder&&!bucketNet.poopId
-    &&Math.hypot(bucket.x-bucketTarget.x,bucket.z-bucketTarget.z)<.20){
+ if(!seat&&canDropIntoBucket(bucketNet,originX,originZ)){
   const result=await runTransaction(ref(db,room),
-   snapshot=>addPoopToRound(snapshot,roundEnd,me,id,drop,bucketTarget));
+   snapshot=>addPoopToRound(snapshot,roundEnd,me,id,drop,originX,originZ));
   if(result.committed)return result.snapshot.val().extra[id];
  }
  if(!active||playingRound!==roundEnd||state.round?.phase!=='play'||(!seat&&!floorPosition))return null;
