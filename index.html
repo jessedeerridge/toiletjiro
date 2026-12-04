@@ -457,15 +457,58 @@ function cleanliness(snapshot){
 }
 function updateCleanMeter(){let pct=cleanliness(state);$('cleanFill').style.width=pct+'%';$('cleanPct').textContent=pct.toFixed(1)+'%';}
 function finishRound(){if(ending)return;const roundEnd=state.round?.end;ending=true;active=false;showRoundPopup('⏰','おそうじ終了！','集計中…');setTimeout(()=>runTransaction(ref(db,room),v=>{if(v?.round?.end!==roundEnd||v?.round?.phase!=='play')return;let pct=cleanliness(v);return {...v,round:{...v.round,phase:pct>=95?'result':'vote',pct,winner:pct>=95?'clean':'',via:'timer'}};}),1000);}
-function lobby(){panel.style.display='grid';let m=$('members');if(!m)return;m.replaceChildren();for(const [id,v] of members()){let line=document.createElement('p');line.textContent=v.name+(id===state.host?' ★':'');m.append(line);}let b=document.createElement('button');b.textContent='スタート';b.disabled=state.host!==me||members().length<2;b.onclick=()=>{let ids=members().map(([id])=>id);const start=clock(),outages=scheduleOutages(start),wolf=ids[Math.floor(Math.random()*ids.length)];runTransaction(rr('round'),r=>r||{phase:'play',wolf,end:start+ROUND_DURATION_MS,ids,outages,dirtScale:.8});};m.append(b);}
+const spawnPoints=[];
+for(let row=-1;row<=6;row++){
+ for(let column=-10;column<=10;column++){
+  const x=column*1.25,z=2.5+row*1.25;
+  if(can(x,z)&&doors.every(d=>doorDist(d,x,z,d.base)>.35))spawnPoints.push({x,z});
+ }
+}
+spawnPoints.sort((a,b)=>Math.hypot(a.x,a.z-2.5)-Math.hypot(b.x,b.z-2.5));
+
+function prepareRound(roomState,roll,end,outages){
+ const players={...roomState.players};
+ const ids=Object.keys(players).filter(id=>players[id]?.online);
+ if(ids.length<2||ids.length>spawnPoints.length)return;
+ ids.forEach((id,index)=>{
+  players[id]={...players[id],...spawnPoints[index],yaw:0,pose:'idle',carry:false,
+   tool:0,soil:0,missed:0};
+ });
+ return {...roomState,players,round:{phase:'play',wolf:ids[Math.floor(roll*ids.length)],
+  end,ids,outages,dirtScale:.8}};
+}
+function lobby(){
+ panel.style.display='grid';
+ const list=$('members');
+ if(!list)return;
+ list.replaceChildren();
+ for(const [id,v] of members()){
+  const line=document.createElement('p');
+  line.textContent=v.name+(id===state.host?' ★':'');
+  list.append(line);
+ }
+ const button=document.createElement('button');
+ button.textContent='スタート';
+ button.disabled=state.host!==me||members().length<2;
+ button.onclick=async()=>{
+  const start=clock(),outages=scheduleOutages(start),roll=Math.random();
+  try{
+   const result=await runTransaction(ref(db,room),snapshot=>{
+    if(!snapshot||snapshot.round||snapshot.host!==me)return;
+    return prepareRound(snapshot,roll,start+ROUND_DURATION_MS,outages);
+   },{applyLocally:false});
+   if(!result.committed&&!state.round)msg('参加人数を確認して、もう一度お試しください');
+  }catch(error){msg('開始できませんでした：'+error.message);}
+ };
+ list.append(button);
+}
 let popupKey='',playingRound;
 function replayRound(roomState,previousRound,player,roll,end,outages){
  const current=roomState?.round;
  if(current?.phase!=='result'||current.end!==previousRound.end||!current.ids.includes(player))return;
- const ids=Object.keys(roomState.players||{}).filter(id=>roomState.players[id]?.online);
- if(ids.length<2)return;
- return {...roomState,damage:null,extra:null,votes:null,spares:{0:0,1:0,2:0},
-  bucket:{...bucketDefault},round:{phase:'play',wolf:ids[Math.floor(roll*ids.length)],end,ids,outages,dirtScale:.8}};
+ const next=prepareRound(roomState,roll,end,outages);
+ if(!next)return;
+ return {...next,damage:null,extra:null,votes:null,spares:{0:0,1:0,2:0},bucket:{...bucketDefault}};
 }
 function resetLocalRound(round){
  dirt.splice(initialCount);
@@ -477,7 +520,8 @@ function resetLocalRound(round){
  $('dropStatus').textContent='';
  $('poop').disabled=$('sit').disabled=false;
  $('win').style.display='none';
- Object.assign(p,{x:0,z:2.5});yaw=pitch=0;select(0);
+ Object.assign(p,spawnPoints[round.ids.indexOf(me)]||{x:0,z:2.5});yaw=pitch=0;select(0);
+ for(const id of Object.keys(remoteVisual))delete remoteVisual[id];
  for(const door of doors){door.target=door.a=door.base;door.offset=door.slide?0:door.offset;door.cool=0;}
 }
 function showRoundPopup(icon,title,sub){document.documentElement.classList.remove('playing');panel.style.display='grid';panel.classList.add('roundPopup');let sec=panel.firstElementChild;sec.replaceChildren();let art=document.createElement('div');art.className='resultIcon';art.textContent=icon;let h=document.createElement('h2');h.textContent=title;let p=document.createElement('p');p.className='resultSub';p.textContent=sub;sec.append(art,h,p);return sec;}
@@ -518,7 +562,7 @@ function endUI(r){active=false;ending=true;let {votes,waiting}=roundBallot(state
   replay.disabled=true;
   const roll=Math.random(),start=clock(),end=start+ROUND_DURATION_MS,outages=scheduleOutages(start);
   try{
-   const result=await runTransaction(ref(db,room),v=>replayRound(v,r,me,roll,end,outages));
+   const result=await runTransaction(ref(db,room),v=>replayRound(v,r,me,roll,end,outages),{applyLocally:false});
    if(!result.committed&&state.round?.phase==='result')status.textContent='参加者を確認して、もう一度お試しください';
   }catch(error){status.textContent='再開できませんでした：'+error.message;}
   finally{replay.disabled=members().length<2||!r.ids.includes(me);}
