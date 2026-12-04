@@ -343,7 +343,12 @@ let nearest=nearbySeat();if(Math.hypot(p.x-nearest.x,p.z-nearest.z)>=1.35)neares
 function stick(id,state){const el=document.getElementById(id),knob=el.firstElementChild;let pointer=null;function update(e){let r=el.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.34),y=(e.clientY-r.top-r.height/2)/(r.height*.34),n=Math.max(1,Math.hypot(x,y));state.x=x/n;state.y=y/n;knob.style.transform=`translate(${state.x*r.width*.34}px,${state.y*r.height*.34}px)`}el.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;el.setPointerCapture(pointer);update(e)};el.onpointermove=e=>{if(e.pointerId===pointer)update(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId!==pointer)return;pointer=null;state.x=state.y=0;knob.style.transform='none'}}
 stick('move',move);let viewPointer=null, px=0,py=0;
 c.onpointerdown=e=>{if(viewPointer!==null)return;viewPointer=e.pointerId;px=e.clientX;py=e.clientY;c.setPointerCapture(e.pointerId)};
-c.onpointermove=e=>{if(e.pointerId!==viewPointer)return;yaw+=(e.clientX-px)*.004;pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-py)*.004));px=e.clientX;py=e.clientY};
+c.onpointermove=e=>{
+ if(e.pointerId!==viewPointer)return;
+ if(!straining())yaw+=(e.clientX-px)*.004;
+ pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-py)*.004));
+ px=e.clientX;py=e.clientY;
+};
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===viewPointer)viewPointer=null};document.getElementById('enter').remove();document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>select(+b.dataset.t));window.onkeydown=e=>{let k=e.key.toLowerCase();keys[k]=true;if(['1','2','3'].includes(k))select(+k-1)};window.onkeyup=e=>keys[e.key.toLowerCase()]=false;window.onblur=()=>{Object.keys(keys).forEach(k=>keys[k]=false);move.x=move.y=look.x=look.y=0;cleaning=false};
 
 const hasBowlPoop=t=>!!t&&dirt.some(d=>d.seat===t&&d.poop&&d.hp>0);
@@ -353,11 +358,12 @@ function floorDropPosition(x,z,originX,originZ){
  const clear=(px,pz)=>px>-12.9&&px<12.9&&pz>.10&&pz<11.4
   &&!walls.some(w=>Math.abs(px-w.x)<w.w/2+.10&&Math.abs(pz-w.z)<w.d/2+.10)
   &&doors.every(d=>doorDist(d,px,pz)>.10);
- for(let step=0;step<=8;step++){
+ // Keep the entire floor drop behind the player's position, even near a wall.
+ for(let step=0;step<=4;step++){
   const px=x+(originX-x)*step/8,pz=z+(originZ-z)*step/8;
   if(clear(px,pz))return [px,pz];
  }
- return [originX,originZ];
+ return null;
 }
 function addPoopToRound(snapshot,roundEnd,player,id,floorDrop,bucketTarget){
  const round=snapshot?.round;
@@ -374,7 +380,8 @@ async function dropPoop(seat,originX,originZ,heading,roundEnd){
  const dx=Math.sin(heading),dz=Math.cos(heading),rearOffset=squatBack+buttOffset;
  const rearX=originX+rearOffset*dx,rearZ=originZ+rearOffset*dz;
  const bucketTarget=seat?null:{x:rearX,z:rearZ};
- const [x,z]=seat?[seat.x,seat.z]:floorDropPosition(rearX,rearZ,originX,originZ);
+ const floorPosition=seat?null:floorDropPosition(rearX,rearZ,originX,originZ);
+ const [x,z]=seat?[seat.x,seat.z]:floorPosition??[rearX,rearZ];
  const hp=roundDirtScale(state.round);
  const drop={x,z,y:seat ? .53 : .025,t:seat?1:2,hp,baseHp:hp,poop:true,roundEnd,
   kind:seat?'inside':'drop',seatIndex:seat?seats.indexOf(seat):-1};
@@ -385,7 +392,7 @@ async function dropPoop(seat,originX,originZ,heading,roundEnd){
    snapshot=>addPoopToRound(snapshot,roundEnd,me,id,drop,bucketTarget));
   if(result.committed)return result.snapshot.val().extra[id];
  }
- if(!active||playingRound!==roundEnd||state.round?.phase!=='play')return null;
+ if(!active||playingRound!==roundEnd||state.round?.phase!=='play'||(!seat&&!floorPosition))return null;
  await set(rr('extra/'+id),drop);
  return drop;
 }
@@ -396,8 +403,6 @@ document.getElementById('poop').onclick=()=>{
   return;
  }
  $('dropStatus').textContent='うんち中…';
- if(needsWipe)missed++;
- needsWipe=true;
  strainStart=performance.now();
  const roundEnd=playingRound,started=strainStart;
  const seat=seated,originX=p.x,originZ=p.z,heading=yaw;
@@ -410,7 +415,11 @@ document.getElementById('poop').onclick=()=>{
   try{
    const drop=await dropPoop(seat,originX,originZ,heading,roundEnd);
    if(active&&playingRound===roundEnd){
-    $('dropStatus').textContent=!drop?'出せませんでした。もう一度お試しください':seat?'便器に出した':drop.kind==='inside'?'バケツに出した':'足元に出した';
+    if(drop){
+     if(needsWipe)missed++;
+     needsWipe=true;
+    }
+    $('dropStatus').textContent=!drop?'後ろに空きがありません':seat?'便器に出した':drop.kind==='inside'?'バケツに出した':'後ろに出した';
    }
   }catch(error){
    if(active&&playingRound===roundEnd)$('dropStatus').textContent='出せませんでした。もう一度お試しください';
